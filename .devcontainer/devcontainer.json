@@ -1,0 +1,32 @@
+{
+  "name": "Shared quota lab",
+  "image": "mcr.microsoft.com/devcontainers/base:ubuntu24.04",
+  "features": {
+    "ghcr.io/devcontainers/features/docker-in-docker:4": {}
+  },
+  "postStartCommand": "docker compose up --build --wait",
+  "waitFor": "postStartCommand",
+  "forwardPorts": [
+    8001,
+    8002
+  ],
+  "portsAttributes": {
+    "8001": {
+      "label": "FastAPI A",
+      "onAutoForward": "notify"
+    },
+    "8002": {
+      "label": "FastAPI B",
+      "onAutoForward": "silent"
+    }
+  },
+  "customizations": {
+    "codespaces": {
+      "openFiles": [
+        "README.md",
+        "demo.py",
+        "limit.lua"
+      ]
+    }
+  }
+}
