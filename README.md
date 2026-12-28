@@ -1,5 +1,7 @@
 # Distributed rate limiting with Redis and FastAPI
 
+[![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/prashanthgouda-commits/distributed-rate-limiter?quickstart=1) · [Browser instructions](#run-in-your-browser) · [Local setup](#run-locally)
+
 **If a customer gets five requests every ten seconds, should deploying a second server give them ten?**
 
 This project enforces **five admissions per client in any rolling ten seconds**, even when requests land on different API instances. You can run both instances, send 100 requests, inspect the five records in Redis and disconnect Redis to see how the API behaves.
@@ -23,6 +25,24 @@ The 3/2 split is illustrative. Whichever instance arrives first can claim the ne
 **What the demo does.** `POST /check` represents the admission step before an export would be queued. A successful call consumes one slot. The demo stops there. It does not run exports, deduplicate jobs or guarantee a global database capacity limit. A thousand different clients can still consume 5,000 slots in ten seconds.
 
 ## Run it
+
+### Run in your browser
+
+1. [Open this lab in GitHub Codespaces](https://codespaces.new/prashanthgouda-commits/distributed-rate-limiter?quickstart=1) and sign in to GitHub. Choose **Create codespace** or resume your existing one. A two-core machine is enough for the demo.
+2. Wait for the [dev container](.devcontainer/devcontainer.json) to build. It starts Redis and both API instances automatically. The first build downloads Docker images.
+3. In VS Code for the web, choose **Terminal → New Terminal**. The repository is already open. Run this command.
+
+```bash
+docker compose exec -T api-a python demo.py
+```
+
+Look for **5 allowed, 95 limited** and a separate allowance for a second client. To call the API yourself, open the **Ports** tab, open the forwarded address for **8001** and append `/docs` to that address. Expand **POST /check**, choose **Try it out**, enter `reader` for `X-Client-ID` and click **Execute**. Repeat on port **8002** with the same ID. Both instances spend the same quota.
+
+If a previous session left the stack stopped, run `docker compose up --build --wait`. If your codespace predates this configuration, save your work and create a fresh one from the current main branch. Skip the local setup and [follow one client](#follow-one-client) in the browser terminal.
+
+**When finished**, [stop your codespace](https://github.com/codespaces) from its **…** menu. Closing a tab can leave compute running. Stopped environments still use storage. [Check included usage and costs](https://docs.github.com/en/billing/concepts/product-billing/github-codespaces).
+
+### Run locally
 
 You need Git, Docker with Compose v2, and a terminal. The commands below work in Bash and zsh. Docker runs Python, the tests and Redis. Ports 8001 and 8002 must be free on your machine.
 
@@ -159,7 +179,7 @@ Expect five `200` responses followed by `429`. The first count is `5`. The range
 
 ## API reference
 
-Once the stack is running, open [the interactive API docs](http://127.0.0.1:8001/docs). Both instances expose the same routes.
+Once the stack is running, open [the local API docs](http://127.0.0.1:8001/docs) or use the forwarded port address with `/docs` in Codespaces. Both instances expose the same routes.
 
 | Request | Result | What a caller should do |
 |---|---|---|
